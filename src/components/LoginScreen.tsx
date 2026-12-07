@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Activity,
-  Building2,
   CheckCircle2,
   FileStack,
   Lock,
@@ -9,11 +8,9 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  UserPlus,
 } from 'lucide-react';
 import {
   loginAdmin,
-  registerAdminAccount,
 } from '../services/adminApi';
 import { AdminSession } from '../types/admin';
 
@@ -28,17 +25,11 @@ export function LoginScreen({
   motionPaused,
   onToggleMotion,
 }: LoginScreenProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const mode = 'login' as 'login' | 'register';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Quick Admin Setup fields
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [organizationName, setOrganizationName] = useState('TheyPayOnTime HQ');
-  const [taxId, setTaxId] = useState('99-1048291');
-  const [phone, setPhone] = useState('555-019-2831');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,17 +42,6 @@ export function LoginScreen({
     try {
       if (mode === 'login') {
         const session = await loginAdmin(email, password);
-        onAuthenticated(session);
-      } else {
-        const session = await registerAdminAccount({
-          firstName,
-          lastName,
-          email,
-          phone,
-          password,
-          organizationName,
-          taxId,
-        });
         onAuthenticated(session);
       }
     } catch (err: any) {
@@ -265,53 +245,6 @@ export function LoginScreen({
       {/* Right Authentication Form Pane */}
       <main className="login-form-pane">
         <div className="auth-card">
-          {/* Auth Mode Tabs */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 6,
-              padding: 5,
-              borderRadius: 12,
-              background: 'var(--bg-base)',
-              border: '1px solid var(--border-color)',
-              marginBottom: 22,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setErrorMessage(null);
-              }}
-              className="btn btn-sm"
-              style={{
-                background: mode === 'login' ? 'var(--bg-subtle)' : 'transparent',
-                color: mode === 'login' ? '#FFFFFF' : 'var(--text-muted)',
-                borderColor: mode === 'login' ? 'var(--border-color)' : 'transparent',
-              }}
-            >
-              <Lock size={14} />
-              Admin Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setErrorMessage(null);
-              }}
-              className="btn btn-sm"
-              style={{
-                background: mode === 'register' ? 'var(--bg-subtle)' : 'transparent',
-                color: mode === 'register' ? '#FFFFFF' : 'var(--text-muted)',
-                borderColor: mode === 'register' ? 'var(--border-color)' : 'transparent',
-              }}
-            >
-              <UserPlus size={14} />
-              Create Admin
-            </button>
-          </div>
-
           <h2 style={{ margin: '0 0 6px', fontSize: '1.35rem', fontWeight: 800 }}>
             {mode === 'login' ? 'Sign in to Command Center' : 'Initialize Admin Account'}
           </h2>
@@ -345,64 +278,6 @@ export function LoginScreen({
           )}
 
           <form onSubmit={handleSubmit}>
-            {mode === 'register' && (
-              <>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div className="form-group">
-                    <label htmlFor="admin-first-name" className="form-label">
-                      First Name
-                    </label>
-                    <input
-                      id="admin-first-name"
-                      name="given-name"
-                      type="text"
-                      autoComplete="given-name"
-                      required
-                      className="form-input"
-                      placeholder="Alex"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="admin-last-name" className="form-label">
-                      Last Name
-                    </label>
-                    <input
-                      id="admin-last-name"
-                      name="family-name"
-                      type="text"
-                      autoComplete="family-name"
-                      required
-                      className="form-input"
-                      placeholder="Morgan"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="admin-org-name" className="form-label">
-                    Organization / Console Name
-                  </label>
-                  <div className="input-wrapper">
-                    <Building2 size={17} className="input-left-icon" />
-                    <input
-                      id="admin-org-name"
-                      name="organization"
-                      type="text"
-                      autoComplete="organization"
-                      required
-                      className="form-input with-left-icon"
-                      value={organizationName}
-                      onChange={(e) => setOrganizationName(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
             <div className="form-group">
               <label htmlFor="admin-email" className="form-label">
                 Admin Email Address
@@ -454,40 +329,6 @@ export function LoginScreen({
                 </button>
               </div>
             </div>
-
-            {mode === 'register' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div className="form-group">
-                  <label htmlFor="admin-tax-id" className="form-label">
-                    EIN / Tax ID
-                  </label>
-                  <input
-                    id="admin-tax-id"
-                    name="taxId"
-                    type="text"
-                    required
-                    className="form-input"
-                    value={taxId}
-                    onChange={(e) => setTaxId(e.target.value)}
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="admin-phone" className="form-label">
-                    Phone
-                  </label>
-                  <input
-                    id="admin-phone"
-                    name="tel"
-                    type="tel"
-                    autoComplete="tel"
-                    required
-                    className="form-input"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                </div>
-              </div>
-            )}
 
             <button
               type="submit"
